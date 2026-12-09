@@ -184,6 +184,7 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 | 9 | 2026-12-09 | Email + password auth (not magic link) | Single user; avoids free-tier email rate limits |
 | 10 | 2026-12-09 | Private image bucket + signed URLs, folder per user | Photos not publicly reachable; storage RLS by folder |
 | 11 | 2026-12-09 | Client-side WebP compression (≤1024px, q=0.8) | ~150 KB/photo keeps storage far under 1 GB |
+| 12 | 2026-12-09 | Greedy diversity re-ranking (`top+bottom` pairs first, then backfill) | Keeps top results varied without hiding valid combos on small wardrobes |
 
 ## 10. Lessons Learned (promoted from devlog)
 - Antigravity always loads `AGENTS.md`; skills in `.agents/skills/` load on demand — keep always-on rules short.
@@ -192,6 +193,7 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 - Node 20 + supabase-js: no native WebSocket → stub `realtime.transport` in Node scripts (browser fine). Upgrade to Node 22.
 - PowerShell flags stderr output as exit code 1 — check actual output before assuming failure.
 - Run `npm run smoke` after any migration/RLS change.
+- Keeping `src/engine/` pure TypeScript (zero React/Supabase imports) makes unit tests instant (~84 ms for 24 tests) and easy to reason about.
 
 ## 11. Open Questions
 - Domain/URL name for the deployed app.
