@@ -159,7 +159,7 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 | 1 | Wardrobe CRUD + photo capture + compression + storage | I can add/edit/list items | 🟡 Built & API-tested; manual UI test pending |
 | 2 | Outfit engine v1 (rules + scoring) + "Generate" screen | Top 10 outfits shown for an occasion | ✅ Done |
 | 3 | Weather + wear log + feedback loop | Daily suggestion uses weather & history | ⬜ |
-| 4 | Auto-tagging (Gemini) + background removal | Adding an item takes < 30 s | ⬜ |
+| 4 | Auto-tagging (Gemini) + background removal | Adding an item takes < 30 s | 🟡 Gemini auto-tagging (`tag-item`) built & tested; bg removal optional |
 | 5 | Nice-to-haves: outfit calendar, stats (cost-per-wear, unworn items), packing lists | — | ⬜ |
 
 ## 8. Conventions
@@ -185,6 +185,7 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 | 10 | 2026-12-09 | Private image bucket + signed URLs, folder per user | Photos not publicly reachable; storage RLS by folder |
 | 11 | 2026-12-09 | Client-side WebP compression (≤1024px, q=0.8) | ~150 KB/photo keeps storage far under 1 GB |
 | 12 | 2026-12-09 | Greedy diversity re-ranking (`top+bottom` pairs first, then backfill) | Keeps top results varied without hiding valid combos on small wardrobes |
+| 13 | 2026-12-09 | Use `gemini-3.5-flash-lite` with `responseSchema` in `tag-item` | `2.5-flash` retired for new keys; structured output enforces domain enums |
 
 ## 10. Lessons Learned (promoted from devlog)
 - Antigravity always loads `AGENTS.md`; skills in `.agents/skills/` load on demand — keep always-on rules short.

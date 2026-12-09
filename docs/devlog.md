@@ -19,6 +19,26 @@
 
 ---
 
+### 2026-12-09 — Phase 4 (part 1): Gemini photo auto-tagging
+**Phase:** 4  **Time spent:** ~0.5h
+**Done:**
+- Created `tag-item` Supabase Edge Function (`supabase/functions/tag-item/index.ts`) calling `gemini-3.5-flash-lite` with `responseSchema` to return structured JSON matching our domain enums.
+- Added `blobToBase64` (`src/lib/image.ts`) and `tagItemPhoto` (`src/features/wardrobe/itemsApi.ts`) with enum/level validation.
+- Wired auto-tagging into `ItemFormPage.tsx`: automatically pre-fills on new item photo selection + adds an `"✨ Auto-fill from photo"` retry button.
+- Added `"fn:serve"` script in `package.json`.
+- Tested end-to-end locally with `supabase functions serve --env-file supabase/.env.local` → Gemini returned valid structured JSON.
+**Learned:**
+- `gemini-2.5-flash` is retired for new projects; `gemini-3.5-flash-lite` is the current free-tier model.
+- Google Cloud Console now displays `generativelanguage.googleapis.com` as **Gemini API** under API restrictions.
+- Always test Edge Functions with a real API call locally before committing — caught the model deprecation immediately.
+**Problems / blockers:**
+- None.
+**Next:**
+- Option C: Cloud deploy (GitHub + Supabase Cloud + Cloudflare Pages) to use from iPhone.
+- Option B: Phase 3 (Open-Meteo weather + wear log + feedback loop).
+
+---
+
 ### 2026-12-09 — Phase 2: outfit rules engine v1 + occasion filter
 **Phase:** 2  **Time spent:** ~0.5h
 **Done:**

@@ -1,6 +1,10 @@
 import { supabase } from '../../lib/supabase';
-import type { Item } from '../../domain/types';
+import {
+  COLORS, PATTERNS, SEASONS, SLOTS,
+  type ColorName, type Item, type Level, type Pattern, type Season, type Slot,
+} from '../../domain/types';
 import type { Database } from '../../lib/database.types';
+import { blobToBase64 } from '../../lib/image';
 
 const BUCKET = 'item-images';
 
@@ -100,4 +104,42 @@ export async function signedImageUrls(paths: string[]): Promise<Record<string, s
   const map: Record<string, string> = {};
   for (const d of data) if (d.path && d.signedUrl) map[d.path] = d.signedUrl;
   return map;
+}
+
+const clampLevel = (n: unknown, fallback: Level = 3): Level => {
+  const v = Math.round(Number(n));
+  return v >= 1 && v <= 5 ? (v as Level) : fallback;
+};
+
+/** Sends a compressed photo to the `tag-item` Edge Function and returns suggested ItemDraft fields. */
+export async function tagItemPhoto(blob: Blob): Promise<Partial<ItemDraft>> {
+  const imageBase64 = await blobToBase64(blob);
+  const { data, error } = await client().functions.invoke<{ suggestion?: Record<string, unknown>; error?: string }>(
+    'tag-item',
+    { body: { imageBase64, mimeType: blob.type || 'image/webp' } },
+  );
+  if (error) throw new Error(error.message || 'Auto-tag failed');
+  if (data?.error) throw new Error(data.error);
+
+  const s = data?.suggestion;
+  if (!s) throw new Error('No suggestion returned');
+
+  const validColors = Array.isArray(s.colors)
+    ? s.colors.filter((c): c is ColorName => typeof c === 'string' && c in COLORS)
+    : [];
+  const validSeasons = Array.isArray(s.seasons)
+    ? s.seasons.filter((x): x is Season => SEASONS.includes(x as Season))
+    : [];
+
+  return {
+    ...(typeof s.name === 'string' && s.name.trim() ? { name: s.name.trim() } : {}),
+    ...(SLOTS.includes(s.slot as Slot) ? { slot: s.slot as Slot } : {}),
+    ...(typeof s.subcategory === 'string' && s.subcategory.trim() ? { subcategory: s.subcategory.trim() } : {}),
+    ...(validColors.length ? { colors: validColors } : {}),
+    ...(PATTERNS.includes(s.pattern as Pattern) ? { pattern: s.pattern as Pattern } : {}),
+    ...(typeof s.material === 'string' && s.material.trim() ? { material: s.material.trim() } : {}),
+    formality: clampLevel(s.formality, 3),
+    warmth: clampLevel(s.warmth, 3),
+    ...(validSeasons.length ? { seasons: validSeasons } : {}),
+  };
 }

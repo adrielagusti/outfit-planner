@@ -14,6 +14,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
+    "fn:serve": "supabase functions serve --env-file supabase/.env.local",
     "smoke": "node --no-deprecation scripts/smoke-supabase.mjs"
   },
   "dependencies": {

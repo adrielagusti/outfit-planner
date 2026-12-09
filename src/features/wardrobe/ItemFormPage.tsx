@@ -5,7 +5,7 @@ import {
   type ColorName, type Item, type Level, type Season,
 } from '../../domain/types';
 import { compressImage } from '../../lib/image';
-import { createItem, deleteItem, getItem, signedImageUrls, updateItem, uploadItemImage, type ItemDraft } from './itemsApi';
+import { createItem, deleteItem, getItem, signedImageUrls, tagItemPhoto, updateItem, uploadItemImage, type ItemDraft } from './itemsApi';
 
 const EMPTY: ItemDraft = {
   name: '', slot: 'top', subcategory: null, colors: [], pattern: 'solid', material: null,
@@ -49,6 +49,8 @@ export default function ItemFormPage() {
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tagging, setTagging] = useState(false);
+  const [tagNote, setTagNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -65,11 +67,26 @@ export default function ItemFormPage() {
 
   const set = <K extends keyof ItemDraft>(key: K, value: ItemDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
+  async function analyzePhoto(blob: Blob) {
+    setTagging(true);
+    setTagNote(null);
+    try {
+      const suggestion = await tagItemPhoto(blob);
+      setDraft((d) => ({ ...d, ...suggestion }));
+      setTagNote('Pre-filled by AI — review and save.');
+    } catch (err) {
+      setTagNote(`Auto-fill skipped: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setTagging(false);
+    }
+  }
+
   async function onPhoto(file: File | undefined) {
     if (!file) return;
     const blob = await compressImage(file);
     setPhoto(blob);
     setPreview(URL.createObjectURL(blob));
+    if (isNew) void analyzePhoto(blob);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -116,6 +133,20 @@ export default function ItemFormPage() {
         )}
         <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void onPhoto(e.target.files?.[0])} />
       </label>
+
+      {photo && (
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            disabled={tagging}
+            onClick={() => void analyzePhoto(photo)}
+            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 disabled:opacity-50"
+          >
+            {tagging ? 'Analyzing photo…' : '✨ Auto-fill from photo'}
+          </button>
+          {tagNote && <span className="truncate text-xs text-zinc-400">{tagNote}</span>}
+        </div>
+      )}
 
       <Field label="Name">
         <input required value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Navy oxford shirt" className={inputCls} />

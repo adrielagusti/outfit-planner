@@ -20,3 +20,17 @@ export async function compressImage(file: File, maxSize = 1024, quality = 0.8): 
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Image encoding failed'))), 'image/webp', quality),
   );
 }
+
+/** Converts a Blob to a raw base64 string (without the `data:...;base64,` prefix). */
+export function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result ?? '');
+      const comma = result.indexOf(',');
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image'));
+    reader.readAsDataURL(blob);
+  });
+}
