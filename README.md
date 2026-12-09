@@ -1,7 +1,7 @@
 # Outfit Planner
 
 Personal PWA that generates outfit ideas from my own wardrobe.
-See [`context.md`](context.md) for goals, stack, domain model and roadmap, and [`docs/devlog.md`](docs/devlog.md) for progress.
+See [`context.md`](context.md) for goals, stack, domain model and roadmap, [`docs/architecture.md`](docs/architecture.md) for infrastructure diagrams, and [`docs/devlog.md`](docs/devlog.md) for progress.
 
 ## Prerequisites
 - Node.js (22 LTS recommended; currently works on 20.11 with pinned Vite 6)
