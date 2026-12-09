@@ -19,6 +19,32 @@
 
 ---
 
+### 2026-12-09 — Phase 1: local Supabase, login, wardrobe CRUD
+**Phase:** 0 → 1  **Time spent:** ~0.5h
+**Done:**
+- `npx supabase start` running locally (Docker); migration `init_items` applied; `.env.local` configured; empty `seed.sql`.
+- Auth: **email + password** (`LoginPage`, `AuthProvider`). Chose over magic links to avoid email rate limits on Supabase free tier.
+- Wardrobe: grid grouped by slot, add/edit/delete items, photo capture (`capture="environment"`), client-side compression to WebP (≤1024px), upload to private bucket, signed URLs for display, color-swatch fallback thumbnails.
+- Outfits page now uses the real wardrobe (accessories ≤ 0/1/2 selector, paginated).
+- Generated DB types (`src/lib/database.types.ts`) and used them in `itemsApi.ts`.
+- `scripts/smoke-supabase.mjs` (`npm run smoke`): 10 end-to-end checks — signup, insert, owner default, storage folder policy, signed URL, cross-user RLS isolation, check constraint, delete. All green.
+**Learned:**
+- Local Supabase prints well-known **demo keys** — safe to use locally, never in prod.
+- Storage RLS via folder convention: `(storage.foldername(name))[1] = auth.uid()::text` → each user only touches `<uid>/…`.
+- Private bucket + `createSignedUrls` (batch) ≈ serving attachments through a protected service instead of public URLs.
+- `owner_id default auth.uid()` means the client never sends the owner → can't spoof it (≈ CAP `@cds.on.insert: $user`).
+- supabase-js on **Node 20 crashes without native WebSocket** (realtime client) → stub transport in Node scripts; browser unaffected. Another reason to upgrade to Node 22.
+- Agent sandbox can't reach Docker ports on localhost → Supabase CLI and smoke tests run outside the sandbox.
+- PowerShell treats any stderr output as an error (exit 1) even when the command succeeded — read the output, not just the exit code.
+**Problems / blockers:**
+- None blocking. Bundle is ~515 KB (warning) → code-split later if needed.
+**Next:**
+- Manually test on desktop: sign up, add a few items, check Outfits.
+- Phase 2: engine rules (formality spread, color harmony, pattern clash) + scoring + occasion filter.
+- Later in Phase 0: deploy (Cloudflare Pages + Supabase cloud) to use it from the phone.
+
+---
+
 ### 2026-12-09 — Phase 0: project scaffold
 **Phase:** 0  **Time spent:** ~0.5h
 **Done:**

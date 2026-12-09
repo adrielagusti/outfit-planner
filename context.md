@@ -155,8 +155,8 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 ## 7. Roadmap
 | Phase | Scope | Done when | Status |
 |---|---|---|---|
-| 0 | Setup: Node, Docker, Supabase CLI, repo, Vite+TS PWA, local Supabase, Auth, deploy | Empty app deployed & installable on phone | 🟡 Scaffold done; pending `supabase start`, auth, deploy |
-| 1 | Wardrobe CRUD + photo capture + compression + storage | I can add/edit/list items | ⬜ |
+| 0 | Setup: Node, Docker, Supabase CLI, repo, Vite+TS PWA, local Supabase, Auth, deploy | Empty app deployed & installable on phone | 🟡 Local done; deploy pending |
+| 1 | Wardrobe CRUD + photo capture + compression + storage | I can add/edit/list items | 🟡 Built & API-tested; manual UI test pending |
 | 2 | Outfit engine v1 (rules + scoring) + "Generate" screen | Top 10 outfits shown for an occasion | ⬜ |
 | 3 | Weather + wear log + feedback loop | Daily suggestion uses weather & history | ⬜ |
 | 4 | Auto-tagging (Gemini) + background removal | Adding an item takes < 30 s | ⬜ |
@@ -181,11 +181,17 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 | 6 | 2026-12-09 | MVP slots: top, bottom, shoes, accessory (outerwear/one_piece deferred) | Owner preference; keeps engine simple |
 | 7 | 2026-12-09 | Pin Vite 6 / Vitest 3 | Installed Node is 20.11; Vite 7+ needs Node ≥ 20.19. Upgrade Node 22 LTS later, then bump |
 | 8 | 2026-12-09 | Supabase CLI as npm devDependency (`npx supabase`) | No global install, version pinned per project |
+| 9 | 2026-12-09 | Email + password auth (not magic link) | Single user; avoids free-tier email rate limits |
+| 10 | 2026-12-09 | Private image bucket + signed URLs, folder per user | Photos not publicly reachable; storage RLS by folder |
+| 11 | 2026-12-09 | Client-side WebP compression (≤1024px, q=0.8) | ~150 KB/photo keeps storage far under 1 GB |
 
 ## 10. Lessons Learned (promoted from devlog)
 - Antigravity always loads `AGENTS.md`; skills in `.agents/skills/` load on demand — keep always-on rules short.
 - Supabase CLI must run outside the agent sandbox (writes `~/.supabase`; talks to Docker).
 - Always `Set-Location` into the project folder in agent terminal commands.
+- Node 20 + supabase-js: no native WebSocket → stub `realtime.transport` in Node scripts (browser fine). Upgrade to Node 22.
+- PowerShell flags stderr output as exit code 1 — check actual output before assuming failure.
+- Run `npm run smoke` after any migration/RLS change.
 
 ## 11. Open Questions
 - Domain/URL name for the deployed app.

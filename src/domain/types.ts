@@ -22,6 +22,15 @@ export type Occasion = (typeof OCCASIONS)[number];
 /** 1 = gym/lounge … 3 = smart casual … 5 = formal */
 export type Level = 1 | 2 | 3 | 4 | 5;
 
+/** Normalized color palette used for tagging and (later) color-harmony scoring. */
+export const COLORS = {
+  black: '#111111', white: '#f5f5f5', grey: '#8a8a8a', navy: '#1f2a44', blue: '#2f6fdf',
+  lightblue: '#9cc3ef', indigo: '#33416b', beige: '#d8c3a5', brown: '#6b4a2f', tan: '#b48a5a',
+  olive: '#6b6b3a', green: '#2f7d4a', red: '#c0392b', burgundy: '#6d1f2d', pink: '#e8a3b8',
+  orange: '#e67e22', yellow: '#f1c40f', purple: '#7d3c98', cream: '#f3ead3',
+} as const;
+export type ColorName = keyof typeof COLORS;
+
 export interface Item {
   id: string;
   name: string;
