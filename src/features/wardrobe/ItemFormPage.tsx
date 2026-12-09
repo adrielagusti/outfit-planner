@@ -135,7 +135,7 @@ export default function ItemFormPage() {
       </label>
 
       {photo && (
-        <div className="flex items-center justify-between gap-2">
+        <div className="space-y-1">
           <button
             type="button"
             disabled={tagging}
@@ -144,7 +144,7 @@ export default function ItemFormPage() {
           >
             {tagging ? 'Analyzing photo…' : '✨ Auto-fill from photo'}
           </button>
-          {tagNote && <span className="truncate text-xs text-zinc-400">{tagNote}</span>}
+          {tagNote && <p className="text-xs text-zinc-400">{tagNote}</p>}
         </div>
       )}
 

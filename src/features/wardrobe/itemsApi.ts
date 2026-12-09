@@ -118,7 +118,16 @@ export async function tagItemPhoto(blob: Blob): Promise<Partial<ItemDraft>> {
     'tag-item',
     { body: { imageBase64, mimeType: blob.type || 'image/webp' } },
   );
-  if (error) throw new Error(error.message || 'Auto-tag failed');
+  if (error) {
+    // FunctionsHttpError attaches the raw Response on `error.context`
+    const ctx = (error as { context?: Response }).context;
+    if (ctx) {
+      const body = await ctx.json().catch(() => null) as { error?: string; detail?: string } | null;
+      if (body?.error) throw new Error(body.detail ? `${body.error}: ${body.detail}` : body.error);
+      throw new Error(`HTTP ${ctx.status}: ${error.message}`);
+    }
+    throw new Error(error.message || 'Auto-tag failed');
+  }
   if (data?.error) throw new Error(data.error);
 
   const s = data?.suggestion;
