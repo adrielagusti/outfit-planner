@@ -4,6 +4,7 @@ import {
   COLORS, ITEM_STATUSES, PATTERNS, SEASONS, SLOTS,
   type ColorName, type Item, type Level, type Season,
 } from '../../domain/types';
+import { formatError } from '../../lib/supabase';
 import { compressImage } from '../../lib/image';
 import { createItem, deleteItem, getItem, signedImageUrls, tagItemPhoto, updateItem, uploadItemImage, type ItemDraft } from './itemsApi';
 
@@ -98,7 +99,7 @@ export default function ItemFormPage() {
       if (photo) await uploadItemImage(saved.id, photo, existing?.imagePath ?? null);
       navigate('/');
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(formatError(err));
       setBusy(false);
     }
   }
@@ -110,7 +111,7 @@ export default function ItemFormPage() {
       await deleteItem(existing);
       navigate('/');
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(formatError(err));
       setBusy(false);
     }
   }

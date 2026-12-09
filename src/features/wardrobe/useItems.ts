@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Item } from '../../domain/types';
+import { formatError } from '../../lib/supabase';
 import { listItems, signedImageUrls } from './itemsApi';
 
 /** Loads all items + their image URLs (≈ binding a list to an OData entity set). */
@@ -17,7 +18,7 @@ export function useItems() {
       setItems(list);
       setImageUrls(await signedImageUrls(list.flatMap((i) => (i.imagePath ? [i.imagePath] : []))));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(formatError(e));
     } finally {
       setLoading(false);
     }
