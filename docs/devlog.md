@@ -19,6 +19,26 @@
 
 ---
 
+### 2026-12-09 — Phase 2: outfit rules engine v1 + occasion filter
+**Phase:** 2  **Time spent:** ~0.5h
+**Done:**
+- Engine types & interfaces (`src/engine/types.ts`): `HardRule`, `SoftRule`, `EngineContext`, `ScoredOutfit`.
+- Hard rules: `formality-spread` (max spread ≤ 1 across main pieces) and `pattern-clash` (≤ 1 patterned main piece), each with Vitest unit tests.
+- Soft rules: `color-harmony` (0.45), `occasion-match` (0.40), `favorites-boost` (0.15), each with unit tests.
+- Ranker (`src/engine/index.ts`): `rankOutfits` filters, scores (0–100), sorts, and diversifies top results across distinct `(top, bottom)` pairs.
+- Outfits UI (`OutfitsPage.tsx`): occasion chips, accessories limit, valid/total counts, score badge + breakdown per outfit.
+- `npm test`: 24/24 tests passing across 7 files; `npm run build`: clean.
+**Learned:**
+- Keeping `src/engine/` pure TypeScript (zero React/Supabase imports) makes testing instant (~84 ms for 24 tests) and mirrors CAP domain logic isolation.
+- Greedy diversity re-ranking (unique `top+bottom` pairs first, then backfill) prevents small wardrobes from losing valid outfits while keeping large wardrobes varied.
+**Problems / blockers:**
+- None.
+**Next:**
+- Test with real wardrobe items in the browser.
+- Phase 3: Open-Meteo weather integration + wear log + like/dislike feedback loop.
+
+---
+
 ### 2026-12-09 — Phase 1: local Supabase, login, wardrobe CRUD
 **Phase:** 0 → 1  **Time spent:** ~0.5h
 **Done:**
