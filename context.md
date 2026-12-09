@@ -155,8 +155,8 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 ## 7. Roadmap
 | Phase | Scope | Done when | Status |
 |---|---|---|---|
-| 0 | Setup: Node, Docker, Supabase CLI, repo, Vite+TS PWA, local Supabase, Auth, deploy | Empty app deployed & installable on phone | 🟡 Local done; deploy pending |
-| 1 | Wardrobe CRUD + photo capture + compression + storage | I can add/edit/list items | 🟡 Built & API-tested; manual UI test pending |
+| 0 | Setup: Node, Docker, Supabase CLI, repo, Vite+TS PWA, local Supabase, Auth, deploy | Empty app deployed & installable on phone | ✅ Done |
+| 1 | Wardrobe CRUD + photo capture + compression + storage | I can add/edit/list items | ✅ Done |
 | 2 | Outfit engine v1 (rules + scoring) + "Generate" screen | Top 10 outfits shown for an occasion | ✅ Done |
 | 3 | Weather + wear log + feedback loop | Daily suggestion uses weather & history | ⬜ |
 | 4 | Auto-tagging (Gemini) + background removal | Adding an item takes < 30 s | 🟡 Gemini auto-tagging (`tag-item`) built & tested; bg removal optional |

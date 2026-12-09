@@ -19,6 +19,24 @@
 
 ---
 
+### 2026-12-09 — Phase 0/1 complete: Cloud Deploy (Supabase Cloud + Cloudflare Pages)
+**Phase:** 0 / 1  **Time spent:** ~0.5h
+**Done:**
+- Created private GitHub repo (`adrielagusti/outfit-planner`) and pushed `main`.
+- Provisioned Supabase Cloud free project (`mzeuvinbpfwdufbneafm`), pushed migrations (`db push`), uploaded `GEMINI_API_KEY` secret, and deployed `tag-item` Edge Function.
+- Deployed Vite PWA to Cloudflare Pages (`$0`) with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- Added `docs/architecture.md` with Mermaid infrastructure and flow diagrams.
+**Learned:**
+- Google Cloud Console displays `generativelanguage.googleapis.com` as **Gemini API**; free tier with no billing linked cannot incur charges.
+- Supabase Dashboard shows the Publishable key / legacy `anon` key under **Project Settings → API Keys**, and Project URL under **Data API**.
+**Problems / blockers:**
+- None.
+**Next:**
+- Install PWA on iPhone (Safari → Share → Add to Home Screen) and catalog wardrobe items.
+- Phase 3: Open-Meteo weather + wear log + like/dislike feedback loop.
+
+---
+
 ### 2026-12-09 — Phase 4 (part 1): Gemini photo auto-tagging
 **Phase:** 4  **Time spent:** ~0.5h
 **Done:**
