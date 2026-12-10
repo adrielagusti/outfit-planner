@@ -25,6 +25,10 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
+      workbox: {
+        // Don't precache the 24 MB ONNX WASM binary; it loads on-demand when picking a photo.
+        globIgnores: ['**/*.wasm'],
+      },
       manifest: {
         name: 'Outfit Planner',
         short_name: 'Outfits',

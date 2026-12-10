@@ -19,6 +19,23 @@
 
 ---
 
+### 2026-12-10 — Phase 4 complete: automatic white-background removal
+**Phase:** 4  **Time spent:** ~0.3h
+**Done:**
+- Installed `@imgly/background-removal` (WASM, `$0`) and added `prepareItemPhoto` (`src/lib/image.ts`): pre-scales to 1024px, removes background in-browser, composites onto `#ffffff` white, compresses to WebP, with graceful fallback if offline/error.
+- Wired into `ItemFormPage.tsx` automatically when picking a photo, before AI auto-tagging.
+- Excluded `**/*.wasm` from Workbox PWA precache in `vite.config.ts` (23.9 MB ONNX WASM loads on-demand instead of failing the 2 MiB precache limit).
+- `npm test`: 33/33 passing; `npm run build`: clean.
+**Learned:**
+- `@imgly/background-removal` bundles a 23.9 MB `.wasm` file that exceeds Workbox's 2 MiB default precache limit → use `workbox.globIgnores: ['**/*.wasm']` and dynamic `import()` so initial page load stays fast.
+**Problems / blockers:**
+- None.
+**Next:**
+- Push DB migration, `tag-item`, and `git push` to test on iPhone.
+- Phase 5 (nice-to-haves): `outerwear` slot, outfit calendar, wardrobe stats, packing lists.
+
+---
+
 ### 2026-12-10 — Phase 3: Open-Meteo weather, wear log & feedback loop
 **Phase:** 3  **Time spent:** ~0.5h
 **Done:**

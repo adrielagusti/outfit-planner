@@ -5,7 +5,7 @@ import {
   type ColorName, type Item, type Level, type Season,
 } from '../../domain/types';
 import { formatError } from '../../lib/supabase';
-import { compressImage } from '../../lib/image';
+import { prepareItemPhoto } from '../../lib/image';
 import { createItem, deleteItem, getItem, signedImageUrls, tagItemPhoto, updateItem, uploadItemImage, type ItemDraft } from './itemsApi';
 
 const EMPTY: ItemDraft = {
@@ -50,6 +50,7 @@ export default function ItemFormPage() {
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [processingPhoto, setProcessingPhoto] = useState(false);
   const [tagging, setTagging] = useState(false);
   const [tagNote, setTagNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -84,10 +85,17 @@ export default function ItemFormPage() {
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
-    const blob = await compressImage(file);
-    setPhoto(blob);
-    setPreview(URL.createObjectURL(blob));
-    if (isNew) void analyzePhoto(blob);
+    setProcessingPhoto(true);
+    setTagNote('Removing background…');
+    try {
+      const { blob, bgRemoved } = await prepareItemPhoto(file);
+      setPhoto(blob);
+      setPreview(URL.createObjectURL(blob));
+      setTagNote(bgRemoved ? 'Background removed.' : 'Photo compressed (bg removal skipped).');
+      if (isNew) void analyzePhoto(blob);
+    } finally {
+      setProcessingPhoto(false);
+    }
   }
 
   async function onSubmit(e: FormEvent) {
@@ -138,16 +146,18 @@ export default function ItemFormPage() {
         />
       </label>
 
-      {photo && (
+      {(photo || processingPhoto) && (
         <div className="space-y-1">
-          <button
-            type="button"
-            disabled={tagging}
-            onClick={() => void analyzePhoto(photo)}
-            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 disabled:opacity-50"
-          >
-            {tagging ? 'Analyzing photo…' : '✨ Auto-fill from photo'}
-          </button>
+          {photo && (
+            <button
+              type="button"
+              disabled={tagging || processingPhoto}
+              onClick={() => void analyzePhoto(photo)}
+              className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 disabled:opacity-50"
+            >
+              {tagging ? 'Analyzing photo…' : '✨ Auto-fill from photo'}
+            </button>
+          )}
           {tagNote && <p className="text-xs text-zinc-400">{tagNote}</p>}
         </div>
       )}
@@ -220,8 +230,8 @@ export default function ItemFormPage() {
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <button disabled={busy} className="w-full rounded-lg bg-white py-3 font-medium text-zinc-900 disabled:opacity-50">
-        {busy ? 'Saving…' : 'Save'}
+      <button disabled={busy || processingPhoto} className="w-full rounded-lg bg-white py-3 font-medium text-zinc-900 disabled:opacity-50">
+        {busy ? 'Saving…' : processingPhoto ? 'Processing photo…' : 'Save'}
       </button>
       {!isNew && (
         <button type="button" disabled={busy} onClick={() => void onDelete()} className="w-full py-2 text-sm text-red-400">
