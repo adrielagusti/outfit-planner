@@ -41,7 +41,17 @@ export function generateCombinations(items: readonly Item[], options: Combinatio
   const accessorySets = subsetsUpTo(
     pool.filter((i) => i.slot === 'accessory'),
     maxAccessories,
-  );
+  ).filter((set) => {
+    // Avoid combining two accessories of the same type (e.g. two hats or two pairs of glasses)
+    const seen = new Set<string>();
+    for (const a of set) {
+      const sub = a.subcategory?.trim().toLowerCase();
+      if (!sub) continue;
+      if (seen.has(sub)) return false;
+      seen.add(sub);
+    }
+    return true;
+  });
 
   const outfits: Outfit[] = [];
   for (const top of tops)

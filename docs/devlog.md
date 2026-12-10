@@ -19,6 +19,21 @@
 
 ---
 
+### 2026-12-10 — Multiple accessories (≤3) + SVG garment illustrations
+**Phase:** 3 / 4  **Time spent:** ~0.2h
+**Done:**
+- Engine (`combinations.ts`): skips combining two accessories with the same `subcategory` (e.g. won't pair two hats) and tested up to 3 accessories (`npm test`: 35/35 passing).
+- Outfits UI (`OutfitsPage.tsx`): increased Accessories dropdown limit to `≤ 3` (e.g. glasses + hat + watch).
+- No-photo items (`ItemThumb.tsx`): replaced flat color blocks with color-tinted SVG garment silhouettes (tee, shirt, hoodie, jacket, pants, shorts, shoes, hat, glasses, watch, belt) + stripe/check patterns on white.
+**Learned:**
+- SVG silhouettes tinted by `colors[0]` + `pattern` give immediate visual outfit previews for basic staples at `$0` and 0 ms latency.
+**Problems / blockers:**
+- None.
+**Next:**
+- Deploy & test on iPhone.
+
+---
+
 ### 2026-12-10 — v0.4.0: outerwear slot + smart white-background skip
 **Phase:** 3 / 4  **Time spent:** ~0.4h
 **Done:**

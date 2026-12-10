@@ -65,4 +65,18 @@ describe('generateCombinations', () => {
     // 18 without outerwear + 18 with jacket = 36
     expect(generateCombinations(withJacket)).toHaveLength(36);
   });
+
+  it('supports up to 3 accessories without duplicating the same accessory subcategory', () => {
+    const base = [
+      item('top'),
+      item('bottom'),
+      item('shoes'),
+      item('accessory', { subcategory: 'hat' }),
+      item('accessory', { subcategory: 'hat' }),
+      item('accessory', { subcategory: 'glasses' }),
+      item('accessory', { subcategory: 'watch' }),
+    ];
+    // Valid sets: 1 empty + 4 singles + 5 pairs (skip hat+hat) + 2 triples (hat1+glasses+watch, hat2+glasses+watch) = 12
+    expect(generateCombinations(base, { maxAccessories: 3 })).toHaveLength(12);
+  });
 });

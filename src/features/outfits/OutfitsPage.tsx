@@ -186,7 +186,7 @@ export default function OutfitsPage() {
             onChange={(e) => { setMaxAccessories(Number(e.target.value)); setLimit(PAGE); }}
             className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-zinc-200"
           >
-            {[0, 1, 2].map((n) => <option key={n} value={n}>≤ {n}</option>)}
+            {[0, 1, 2, 3].map((n) => <option key={n} value={n}>≤ {n}</option>)}
           </select>
         </label>
       </div>
