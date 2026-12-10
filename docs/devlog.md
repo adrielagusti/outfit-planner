@@ -26,6 +26,7 @@
 - Weather client (`src/lib/weather.ts`): Open-Meteo current temperature/conditions (`$0`, no key) with browser geolocation + 30-min `localStorage` cache + manual `− / +` temp override.
 - Engine rules: `weather-match` (0.20), `recency-penalty` (0.15), `feedback-score` (0.10); rebalanced `color-harmony` (0.25), `occasion-match` (0.25), `favorites-boost` (0.05).
 - Outfits UI (`OutfitsPage.tsx`, `outfitsApi.ts`): weather bar, 👍/👎 rating buttons, `👕 Worn today` logging, and **Recently worn** list.
+- UI polish: single photo picker button (triggers iOS/Android native library + camera sheet) and header version badge (`v0.3.0 · <git-sha>` via Vite `define`).
 - `npm test`: 33/33 tests passing across 10 files; `npm run build`: clean.
 **Learned:**
 - Keeping `wear_log` resilient (`try/catch` on load) ensures the Outfits tab still works even before a new migration is pushed to cloud.

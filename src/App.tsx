@@ -17,7 +17,10 @@ export default function App() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <header className="flex items-center justify-between px-4 pb-2 pt-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Outfit Planner</h1>
+        <div className="flex items-baseline gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight">Outfit Planner</h1>
+          <span className="text-[11px] text-zinc-500">v{__APP_VERSION__}</span>
+        </div>
         {session && (
           <button onClick={() => void supabase?.auth.signOut()} className="text-xs text-zinc-500">
             Sign out
