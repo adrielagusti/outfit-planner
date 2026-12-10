@@ -1,4 +1,4 @@
-import type { Item, Occasion, Outfit } from '../domain/types';
+import type { Item, Occasion, Outfit, Rating, WeatherSnapshot } from '../domain/types';
 
 export interface EngineSettings {
   /** Max difference between highest and lowest formality among main pieces (default 1). */
@@ -18,6 +18,16 @@ export const DEFAULT_ENGINE_SETTINGS: EngineSettings = {
 export interface EngineContext {
   occasion: Occasion;
   settings: EngineSettings;
+  weather?: WeatherSnapshot | null;
+  /** Days since each item ID was last worn (0 = today, 1 = yesterday). */
+  daysSinceWorn?: Record<string, number>;
+  /** Saved ratings keyed by `comboKey(outfit)` (`top:bottom:shoes` sorted). */
+  comboRatings?: Record<string, Rating>;
+}
+
+/** Stable key for the 3 main pieces of an outfit, used to match feedback ratings. */
+export function comboKey(outfit: Outfit): string {
+  return [outfit.top.id, outfit.bottom.id, outfit.shoes.id].sort().join('|');
 }
 
 export interface HardRule {

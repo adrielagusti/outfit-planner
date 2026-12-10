@@ -55,3 +55,32 @@ export interface Outfit {
   shoes: Item;
   accessories: Item[];
 }
+
+export type Rating = -1 | 0 | 1;
+
+export interface WeatherSnapshot {
+  /** Feels-like or air temperature in °C */
+  tempC: number;
+  isRainy?: boolean;
+  label?: string;
+}
+
+export interface SavedOutfit {
+  id: string;
+  itemIds: string[];
+  occasion: Occasion;
+  score: number | null;
+  rating: Rating;
+  createdAt: string;
+}
+
+export interface WearLogEntry {
+  id: string;
+  outfitId: string | null;
+  itemIds: string[];
+  occasion: Occasion;
+  wornOn: string;
+  weatherSnapshot: WeatherSnapshot | null;
+  notes: string | null;
+  createdAt: string;
+}

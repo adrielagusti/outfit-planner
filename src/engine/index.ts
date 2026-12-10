@@ -1,4 +1,4 @@
-import type { Item, Occasion } from '../domain/types';
+import type { Item, Occasion, Rating, WeatherSnapshot } from '../domain/types';
 import { generateCombinations } from './combinations';
 import { HARD_RULES, SOFT_RULES } from './rules';
 import {
@@ -11,6 +11,9 @@ import {
 
 export interface RankOptions {
   occasion: Occasion;
+  weather?: WeatherSnapshot | null;
+  daysSinceWorn?: Record<string, number>;
+  comboRatings?: Record<string, Rating>;
   settings?: Partial<EngineSettings>;
   /** Max outfits to return. Default 20. */
   limit?: number;
@@ -30,7 +33,13 @@ export interface RankResult {
  */
 export function rankOutfits(items: readonly Item[], options: RankOptions): RankResult {
   const settings: EngineSettings = { ...DEFAULT_ENGINE_SETTINGS, ...options.settings };
-  const ctx: EngineContext = { occasion: options.occasion, settings };
+  const ctx: EngineContext = {
+    occasion: options.occasion,
+    settings,
+    weather: options.weather,
+    daysSinceWorn: options.daysSinceWorn,
+    comboRatings: options.comboRatings,
+  };
   const limit = options.limit ?? 20;
   const diversify = options.diversify ?? true;
 
@@ -104,4 +113,4 @@ function pickDiverse(sorted: readonly ScoredOutfit[], limit: number): ScoredOutf
 }
 
 export type { EngineContext, EngineSettings, RuleBreakdown, ScoredOutfit } from './types';
-export { DEFAULT_ENGINE_SETTINGS } from './types';
+export { comboKey, DEFAULT_ENGINE_SETTINGS } from './types';

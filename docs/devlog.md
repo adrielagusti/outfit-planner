@@ -19,6 +19,24 @@
 
 ---
 
+### 2026-12-10 — Phase 3: Open-Meteo weather, wear log & feedback loop
+**Phase:** 3  **Time spent:** ~0.5h
+**Done:**
+- DB migration `20261210000000_outfits_and_wear_log.sql`: added `outfits` (ratings) and `wear_log` (worn dates + weather snapshot) with RLS and explicit `GRANT`s for `authenticated`.
+- Weather client (`src/lib/weather.ts`): Open-Meteo current temperature/conditions (`$0`, no key) with browser geolocation + 30-min `localStorage` cache + manual `− / +` temp override.
+- Engine rules: `weather-match` (0.20), `recency-penalty` (0.15), `feedback-score` (0.10); rebalanced `color-harmony` (0.25), `occasion-match` (0.25), `favorites-boost` (0.05).
+- Outfits UI (`OutfitsPage.tsx`, `outfitsApi.ts`): weather bar, 👍/👎 rating buttons, `👕 Worn today` logging, and **Recently worn** list.
+- `npm test`: 33/33 tests passing across 10 files; `npm run build`: clean.
+**Learned:**
+- Keeping `wear_log` resilient (`try/catch` on load) ensures the Outfits tab still works even before a new migration is pushed to cloud.
+**Problems / blockers:**
+- None.
+**Next:**
+- Push Phase 3 migration (`npx supabase db push`), deploy `tag-item` (`npx supabase functions deploy tag-item`), and `git push` to update Cloudflare Pages.
+- Phase 4/5 optional polish: background removal, `outerwear` slot, outfit calendar/stats.
+
+---
+
 ### 2026-12-10 — Cloud fixes, photo library, store screenshots
 **Phase:** 1 / 4  **Time spent:** ~0.5h
 **Done:**

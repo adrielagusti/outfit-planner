@@ -141,11 +141,12 @@ outfit-planner/
    - season/warmth incompatible with current temperature
    - more than one patterned main piece (configurable)
 3. **Soft scoring** (0–100, weighted, weights configurable):
-   - `color-harmony` (`0.45`): neutrals, monochrome, analogous, complementary + shoe/accessory match
-   - `occasion-match` (`0.40`): formality match with requested occasion
-   - `favorites-boost` (`0.15`): fraction of favorite pieces
-   - recency penalty (items/outfit worn in last N days — Phase 3)
-   - user feedback (liked combos/pairs boost, disliked penalize — Phase 3)
+   - `color-harmony` (`0.25`): neutrals, monochrome, analogous, complementary + shoe/accessory match
+   - `occasion-match` (`0.25`): formality match with requested occasion
+   - `weather-match` (`0.20`): top + bottom warmth vs current temperature
+   - `recency-penalty` (`0.15`): penalizes main pieces worn in the last 2 days
+   - `feedback-score` (`0.10`): boosts liked combos (`1.0`), penalizes disliked (`0.0`)
+   - `favorites-boost` (`0.05`): fraction of favorite pieces
 4. **Output:** top N **diverse** outfits (avoid results differing only by one accessory/shoe).
 5. **Optional LLM layer (later):** send top candidates to Gemini to choose/explain
    ("why this works"). The LLM must **never invent items** not in the wardrobe.
@@ -158,7 +159,7 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 | 0 | Setup: Node, Docker, Supabase CLI, repo, Vite+TS PWA, local Supabase, Auth, deploy | Empty app deployed & installable on phone | ✅ Done |
 | 1 | Wardrobe CRUD + photo capture + compression + storage | I can add/edit/list items | ✅ Done |
 | 2 | Outfit engine v1 (rules + scoring) + "Generate" screen | Top 10 outfits shown for an occasion | ✅ Done |
-| 3 | Weather + wear log + feedback loop | Daily suggestion uses weather & history | ⬜ |
+| 3 | Weather + wear log + feedback loop | Daily suggestion uses weather & history | ✅ Done (push migration to cloud) |
 | 4 | Auto-tagging (Gemini) + background removal | Adding an item takes < 30 s | 🟡 Gemini auto-tagging (`tag-item`) built & tested; bg removal optional |
 | 5 | Nice-to-haves: outfit calendar, stats (cost-per-wear, unworn items), packing lists | — | ⬜ |
 

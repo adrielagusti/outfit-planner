@@ -16,7 +16,7 @@ export const occasionMatchRule: SoftRule = {
   id: 'occasion-match',
   label: 'Occasion match',
   kind: 'soft',
-  defaultWeight: 0.4,
+  defaultWeight: 0.25,
   score(outfit, ctx) {
     const pieces = mainPieces(outfit);
     const avg = pieces.reduce((sum, i) => sum + i.formality, 0) / pieces.length;

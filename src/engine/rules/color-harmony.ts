@@ -30,7 +30,7 @@ export const colorHarmonyRule: SoftRule = {
   id: 'color-harmony',
   label: 'Color harmony',
   kind: 'soft',
-  defaultWeight: 0.45,
+  defaultWeight: 0.25,
   score(outfit) {
     const primaries = allPieces(outfit)
       .map((i) => i.colors[0])
