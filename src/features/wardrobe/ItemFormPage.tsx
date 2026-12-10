@@ -88,10 +88,16 @@ export default function ItemFormPage() {
     setProcessingPhoto(true);
     setTagNote('Removing background…');
     try {
-      const { blob, bgRemoved } = await prepareItemPhoto(file);
+      const { blob, bgRemoved, alreadyWhite } = await prepareItemPhoto(file);
       setPhoto(blob);
       setPreview(URL.createObjectURL(blob));
-      setTagNote(bgRemoved ? 'Background removed.' : 'Photo compressed (bg removal skipped).');
+      setTagNote(
+        alreadyWhite
+          ? 'White background detected — kept as-is.'
+          : bgRemoved
+            ? 'Background removed.'
+            : 'Photo compressed (bg removal skipped).',
+      );
       if (isNew) void analyzePhoto(blob);
     } finally {
       setProcessingPhoto(false);

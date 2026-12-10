@@ -32,18 +32,62 @@ export async function compressImage(
 }
 
 /**
- * Automatically removes the background in-browser (WASM, $0) and composites onto white (#ffffff).
- * Pre-scales large phone photos to 1024px first for speed/memory, and falls back gracefully on error.
+ * Checks whether the outer 2px border of the image is already plain white (≥ 85% near-white pixels),
+ * e.g. online store screenshots or already-cutout photos.
  */
-export async function prepareItemPhoto(file: File): Promise<{ blob: Blob; bgRemoved: boolean }> {
+async function hasPlainWhiteBackground(blob: Blob): Promise<boolean> {
+  const size = 64;
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    bitmap.close();
+    return false;
+  }
+  ctx.drawImage(bitmap, 0, 0, size, size);
+  bitmap.close();
+
+  const { data } = ctx.getImageData(0, 0, size, size);
+  let checked = 0;
+  let white = 0;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (x >= 2 && x < size - 2 && y >= 2 && y < size - 2) continue;
+      const idx = (y * size + x) * 4;
+      const r = data[idx] ?? 0;
+      const g = data[idx + 1] ?? 0;
+      const b = data[idx + 2] ?? 0;
+      checked++;
+      if (r >= 240 && g >= 240 && b >= 240) white++;
+    }
+  }
+  return checked > 0 && white / checked >= 0.85;
+}
+
+export interface PreparedPhoto {
+  blob: Blob;
+  bgRemoved: boolean;
+  alreadyWhite: boolean;
+}
+
+/**
+ * Automatically removes the background in-browser (WASM, $0) and composites onto white (#ffffff),
+ * unless the photo already has a plain white background.
+ */
+export async function prepareItemPhoto(file: File): Promise<PreparedPhoto> {
   const preScaled = await compressImage(file, 1024, 0.9);
+  if (await hasPlainWhiteBackground(preScaled)) {
+    return { blob: await compressImage(preScaled, 1024, 0.8), bgRemoved: false, alreadyWhite: true };
+  }
   try {
     const { removeBackground } = await import('@imgly/background-removal');
     const cutout = await removeBackground(preScaled);
     const whiteBg = await compressImage(cutout, 1024, 0.8, '#ffffff');
-    return { blob: whiteBg, bgRemoved: true };
+    return { blob: whiteBg, bgRemoved: true, alreadyWhite: false };
   } catch {
-    return { blob: await compressImage(preScaled, 1024, 0.8), bgRemoved: false };
+    return { blob: await compressImage(preScaled, 1024, 0.8), bgRemoved: false, alreadyWhite: false };
   }
 }
 

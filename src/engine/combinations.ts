@@ -3,6 +3,8 @@ import type { Item, Outfit } from '../domain/types';
 export interface CombinationOptions {
   /** Maximum number of accessories per outfit (0 = none). Default 1. */
   maxAccessories?: number;
+  /** Include optional outerwear layer (null + each outerwear item). Default true. */
+  includeOuterwear?: boolean;
   /** Only use items with status `available`. Default true. */
   onlyAvailable?: boolean;
 }
@@ -24,15 +26,17 @@ export function subsetsUpTo<T>(items: readonly T[], max: number): T[][] {
 
 /**
  * Generates every structurally valid outfit:
- * top × bottom × shoes × (0..maxAccessories accessories).
- * No filtering by style yet — rules/scoring come in Phase 2.
+ * top × bottom × [null | outerwear] × shoes × (0..maxAccessories accessories).
  */
 export function generateCombinations(items: readonly Item[], options: CombinationOptions = {}): Outfit[] {
-  const { maxAccessories = 1, onlyAvailable = true } = options;
+  const { maxAccessories = 1, includeOuterwear = true, onlyAvailable = true } = options;
   const pool = onlyAvailable ? items.filter((i) => i.status === 'available') : items;
 
   const tops = pool.filter((i) => i.slot === 'top');
   const bottoms = pool.filter((i) => i.slot === 'bottom');
+  const outerwears: (Item | null)[] = includeOuterwear
+    ? [null, ...pool.filter((i) => i.slot === 'outerwear')]
+    : [null];
   const shoes = pool.filter((i) => i.slot === 'shoes');
   const accessorySets = subsetsUpTo(
     pool.filter((i) => i.slot === 'accessory'),
@@ -42,7 +46,9 @@ export function generateCombinations(items: readonly Item[], options: Combinatio
   const outfits: Outfit[] = [];
   for (const top of tops)
     for (const bottom of bottoms)
-      for (const shoe of shoes)
-        for (const accessories of accessorySets) outfits.push({ top, bottom, shoes: shoe, accessories });
+      for (const outerwear of outerwears)
+        for (const shoe of shoes)
+          for (const accessories of accessorySets)
+            outfits.push({ top, bottom, outerwear, shoes: shoe, accessories });
   return outfits;
 }

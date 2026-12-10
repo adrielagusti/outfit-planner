@@ -19,6 +19,24 @@
 
 ---
 
+### 2026-12-10 — v0.4.0: outerwear slot + smart white-background skip
+**Phase:** 3 / 4  **Time spent:** ~0.4h
+**Done:**
+- Added `outerwear` slot (jackets, coats, blazers, zip-up hoodies):
+  - DB migration `20261210000001_add_outerwear_slot.sql` (`ALTER TYPE public.item_slot ADD VALUE 'outerwear'`).
+  - Updated `generateCombinations` (`top × bottom × [null | outerwear] × shoes × 0..N accessories`), `weather-match` (outerwear warmth + hot/chilly adjustment), `WardrobePage`, `OutfitsPage`, `outfitsApi`, and `tag-item` prompt.
+- Smart white-background detection (`hasPlainWhiteBackground` in `src/lib/image.ts`): samples the outer 2px border; if ≥ 85% near-white, skips `@imgly/background-removal` (no 24 MB WASM download for store screenshots).
+- Cleaned header version badge to `v0.4.0` (removed git SHA).
+- `npm test`: 34/34 passing; `npm run build`: clean.
+**Learned:**
+- Sampling a 64×64 border ring in `<canvas>` takes < 5 ms and avoids running a 24 MB WASM segmentation model on store screenshots that are already on white.
+**Problems / blockers:**
+- None.
+**Next:**
+- Push migrations (`npx supabase db push`), deploy `tag-item` (`npx supabase functions deploy tag-item`), and `git push`.
+
+---
+
 ### 2026-12-10 — Phase 4 complete: automatic white-background removal
 **Phase:** 4  **Time spent:** ~0.3h
 **Done:**

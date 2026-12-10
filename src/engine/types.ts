@@ -25,9 +25,11 @@ export interface EngineContext {
   comboRatings?: Record<string, Rating>;
 }
 
-/** Stable key for the 3 main pieces of an outfit, used to match feedback ratings. */
+/** Stable key for the main pieces of an outfit, used to match feedback ratings. */
 export function comboKey(outfit: Outfit): string {
-  return [outfit.top.id, outfit.bottom.id, outfit.shoes.id].sort().join('|');
+  const ids = [outfit.top.id, outfit.bottom.id, outfit.shoes.id];
+  if (outfit.outerwear) ids.push(outfit.outerwear.id);
+  return ids.sort().join('|');
 }
 
 export interface HardRule {
@@ -63,9 +65,11 @@ export interface ScoredOutfit {
 }
 
 export function mainPieces(outfit: Outfit): Item[] {
-  return [outfit.top, outfit.bottom, outfit.shoes];
+  return outfit.outerwear
+    ? [outfit.top, outfit.bottom, outfit.outerwear, outfit.shoes]
+    : [outfit.top, outfit.bottom, outfit.shoes];
 }
 
 export function allPieces(outfit: Outfit): Item[] {
-  return [outfit.top, outfit.bottom, outfit.shoes, ...outfit.accessories];
+  return [...mainPieces(outfit), ...outfit.accessories];
 }

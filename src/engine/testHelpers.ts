@@ -28,6 +28,7 @@ export function makeOutfit(overrides: Partial<Outfit> = {}): Outfit {
   return {
     top: makeItem('top'),
     bottom: makeItem('bottom'),
+    outerwear: null,
     shoes: makeItem('shoes'),
     accessories: [],
     ...overrides,

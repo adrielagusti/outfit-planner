@@ -59,4 +59,10 @@ describe('generateCombinations', () => {
   it('returns nothing when a required slot is empty', () => {
     expect(generateCombinations(wardrobe.filter((i) => i.slot !== 'shoes'))).toEqual([]);
   });
+
+  it('includes optional outerwear layer (without and with each outerwear item)', () => {
+    const withJacket = [...wardrobe, item('outerwear')];
+    // 18 without outerwear + 18 with jacket = 36
+    expect(generateCombinations(withJacket)).toHaveLength(36);
+  });
 });

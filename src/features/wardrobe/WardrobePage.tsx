@@ -3,7 +3,13 @@ import { SLOTS } from '../../domain/types';
 import { useItems } from './useItems';
 import ItemThumb from './ItemThumb';
 
-const SLOT_LABELS = { top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes', accessory: 'Accessories' } as const;
+const SLOT_LABELS = {
+  top: 'Tops',
+  bottom: 'Bottoms',
+  outerwear: 'Outerwear',
+  shoes: 'Shoes',
+  accessory: 'Accessories',
+} as const;
 
 export default function WardrobePage() {
   const { items, loading, error, urlFor } = useItems();

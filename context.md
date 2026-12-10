@@ -106,7 +106,7 @@ outfit-planner/
 | id | uuid | |
 | owner_id | uuid | FK auth.users, used by RLS |
 | image_path | text | background-removed WebP in Storage |
-| slot | enum | MVP: `top`, `bottom`, `shoes`, `accessory`. Deferred: `outerwear`, `one_piece` |
+| slot | enum | Active: `top`, `bottom`, `outerwear`, `shoes`, `accessory`. Deferred: `one_piece` |
 | subcategory | text | t-shirt, shirt, jeans, chinos, sneakers… |
 | colors | text[] | primary first; normalized palette names |
 | pattern | enum | solid, stripes, checks, print, other |
@@ -131,8 +131,8 @@ outfit-planner/
 
 ## 6. Outfit Engine (core logic)
 1. **Slot templates** (valid structures):
-   - **MVP:** `top + bottom + shoes + [0..maxAccessories accessories]` (default `maxAccessories = 1`)
-   - Later: add `[+ outerwear]` and `one_piece + shoes [...]`
+   - **Active:** `top + bottom + [0..1 outerwear] + shoes + [0..maxAccessories accessories]` (default `maxAccessories = 1`)
+   - Later: add `one_piece + shoes [...]`
    - Implemented in `src/engine/combinations.ts` (`generateCombinations`).
    - Size check: e.g. 25 tops × 15 bottoms × 8 shoes × (1 + 10 accessories) = 33,000 candidates → fine client-side.
 2. **Hard constraints** (filter out):

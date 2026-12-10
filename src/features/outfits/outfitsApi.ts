@@ -15,7 +15,7 @@ function daysBetween(isoDate: string, nowIso: string): number {
   return Math.max(0, Math.round((b - a) / (24 * 60 * 60 * 1000)));
 }
 
-export async function loadFeedbackAndHistory(): Promise<{
+export async function loadFeedbackAndHistory(accessoryIds?: ReadonlySet<string>): Promise<{
   comboRatings: Record<string, Rating>;
   daysSinceWorn: Record<string, number>;
   recentWears: WearLogEntry[];
@@ -33,7 +33,8 @@ export async function loadFeedbackAndHistory(): Promise<{
 
   const comboRatings: Record<string, Rating> = {};
   for (const row of outfitsRes.data as { item_ids: string[]; rating: number }[]) {
-    const key = [...row.item_ids].slice(0, 3).sort().join('|');
+    const main = accessoryIds ? row.item_ids.filter((id) => !accessoryIds.has(id)) : row.item_ids.slice(0, 3);
+    const key = [...main].sort().join('|');
     if (!(key in comboRatings)) comboRatings[key] = row.rating as Rating;
   }
 
@@ -70,10 +71,19 @@ export async function loadFeedbackAndHistory(): Promise<{
   return { comboRatings, daysSinceWorn, recentWears };
 }
 
+function outfitItemIds(outfit: Outfit): string[] {
+  return [
+    outfit.top.id,
+    outfit.bottom.id,
+    ...(outfit.outerwear ? [outfit.outerwear.id] : []),
+    outfit.shoes.id,
+    ...outfit.accessories.map((a) => a.id),
+  ];
+}
+
 export async function rateOutfit(outfit: Outfit, occasion: Occasion, score: number, rating: Rating) {
-  const itemIds = [outfit.top.id, outfit.bottom.id, outfit.shoes.id, ...outfit.accessories.map((a) => a.id)];
   const { error } = await client().from('outfits').insert({
-    item_ids: itemIds,
+    item_ids: outfitItemIds(outfit),
     occasion,
     score,
     rating,
@@ -82,9 +92,8 @@ export async function rateOutfit(outfit: Outfit, occasion: Occasion, score: numb
 }
 
 export async function logWornOutfit(outfit: Outfit, occasion: Occasion, weather: WeatherSnapshot | null) {
-  const itemIds = [outfit.top.id, outfit.bottom.id, outfit.shoes.id, ...outfit.accessories.map((a) => a.id)];
   const { error } = await client().from('wear_log').insert({
-    item_ids: itemIds,
+    item_ids: outfitItemIds(outfit),
     occasion,
     worn_on: todayIso(),
     weather_snapshot: weather,

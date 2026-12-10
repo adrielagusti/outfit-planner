@@ -46,7 +46,7 @@ export type Database = {
             [_ in never]: never
           }
           Enums: {
-            "item_pattern": "solid"|"stripes"|"checks"|"print"|"other","item_season": "spring"|"summer"|"autumn"|"winter","item_slot": "top"|"bottom"|"shoes"|"accessory","item_status": "available"|"laundry"|"stored"|"donated"
+            "item_pattern": "solid"|"stripes"|"checks"|"print"|"other","item_season": "spring"|"summer"|"autumn"|"winter","item_slot": "top"|"bottom"|"outerwear"|"shoes"|"accessory","item_status": "available"|"laundry"|"stored"|"donated"
           }
           CompositeTypes: {
             [_ in never]: never

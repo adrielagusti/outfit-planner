@@ -34,16 +34,21 @@ export default function OutfitsPage() {
   const [recentWears, setRecentWears] = useState<WearLogEntry[]>([]);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
+  const accessoryIds = useMemo(
+    () => new Set(items.filter((i) => i.slot === 'accessory').map((i) => i.id)),
+    [items],
+  );
+
   const refreshHistory = useCallback(async () => {
     try {
-      const h = await loadFeedbackAndHistory();
+      const h = await loadFeedbackAndHistory(accessoryIds);
       setComboRatings(h.comboRatings);
       setDaysSinceWorn(h.daysSinceWorn);
       setRecentWears(h.recentWears);
     } catch {
       // Non-blocking if Phase 3 migration hasn't been pushed yet
     }
-  }, []);
+  }, [accessoryIds]);
 
   useEffect(() => {
     void refreshHistory();
@@ -74,7 +79,13 @@ export default function OutfitsPage() {
   }
 
   async function onWearToday(outfit: Outfit) {
-    const pieces = [outfit.top, outfit.bottom, outfit.shoes, ...outfit.accessories];
+    const pieces = [
+      outfit.top,
+      outfit.bottom,
+      ...(outfit.outerwear ? [outfit.outerwear] : []),
+      outfit.shoes,
+      ...outfit.accessories,
+    ];
     setDaysSinceWorn((prev) => {
       const copy = { ...prev };
       for (const p of pieces) copy[p.id] = 0;
@@ -192,7 +203,13 @@ export default function OutfitsPage() {
 
       <ul className="space-y-3">
         {result.outfits.map(({ outfit, score, breakdown }) => {
-          const pieces = [outfit.top, outfit.bottom, outfit.shoes, ...outfit.accessories];
+          const pieces = [
+            outfit.top,
+            outfit.bottom,
+            ...(outfit.outerwear ? [outfit.outerwear] : []),
+            outfit.shoes,
+            ...outfit.accessories,
+          ];
           const key = comboKey(outfit);
           const rating = comboRatings[key] ?? 0;
           return (

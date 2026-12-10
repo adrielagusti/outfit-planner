@@ -8,7 +8,7 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const SLOTS = ['top', 'bottom', 'shoes', 'accessory'] as const;
+const SLOTS = ['top', 'bottom', 'outerwear', 'shoes', 'accessory'] as const;
 const PATTERNS = ['solid', 'stripes', 'checks', 'print', 'other'] as const;
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 const COLORS = [
@@ -74,6 +74,7 @@ Deno.serve(async (req) => {
               {
                 text: [
                   'Identify the single main clothing item, pair of shoes, or accessory in this image.',
+                  'Use slot "outerwear" for jackets, coats, blazers, overshirts, and zip-up hoodies meant to be layered over a top; use "top" for t-shirts, shirts, polos, sweaters, and pullover hoodies.',
                   'The image may be a phone photo or a screenshot of an online store / order page.',
                   'If it is a screenshot: use the visible product title (and color/variant text) to name the item,',
                   'and ignore prices, buttons, sizes, delivery info and other UI elements.',

@@ -3,8 +3,8 @@
  * Must stay in sync with supabase/migrations and context.md › 5. Domain Model.
  */
 
-/** MVP slots. `outerwear` and `one_piece` are deferred (see context.md). */
-export const SLOTS = ['top', 'bottom', 'shoes', 'accessory'] as const;
+/** Active slots (`one_piece` deferred). */
+export const SLOTS = ['top', 'bottom', 'outerwear', 'shoes', 'accessory'] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export const PATTERNS = ['solid', 'stripes', 'checks', 'print', 'other'] as const;
@@ -52,6 +52,7 @@ export interface Item {
 export interface Outfit {
   top: Item;
   bottom: Item;
+  outerwear: Item | null;
   shoes: Item;
   accessories: Item[];
 }
