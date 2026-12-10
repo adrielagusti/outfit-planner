@@ -7,3 +7,4 @@
 5. Keep cost at **$0**. Flag anything that could incur cost before adding it.
 6. Never commit secrets. Use `.env.local` and Supabase secrets.
 7. Docs, code, comments and UI are in **English**.
+8. **Always bump `package.json`'s `version`** whenever adding a feature (`0.x.0`) or fix (`0.4.x`) so the header badge confirms the deployed build.

@@ -24,6 +24,17 @@ export function subsetsUpTo<T>(items: readonly T[], max: number): T[][] {
   return result;
 }
 
+function accessoryGroup(item: Item): string | null {
+  const hint = `${item.subcategory ?? ''} ${item.name}`.toLowerCase();
+  if (/(hat|cap|beanie|bucket|fedora|gorra)/.test(hint)) return 'hat';
+  if (/(glass|sunglass|lens|shades|gafas|lentes)/.test(hint)) return 'glasses';
+  if (/(watch|reloj)/.test(hint)) return 'watch';
+  if (/(belt|cintur)/.test(hint)) return 'belt';
+  if (/(bag|backpack|tote|purse|sling|bolso|mochila)/.test(hint)) return 'bag';
+  if (/(scarf|bufanda)/.test(hint)) return 'scarf';
+  return item.subcategory?.trim().toLowerCase() || null;
+}
+
 /**
  * Generates every structurally valid outfit:
  * top × bottom × [null | outerwear] × shoes × (0..maxAccessories accessories).
@@ -42,13 +53,13 @@ export function generateCombinations(items: readonly Item[], options: Combinatio
     pool.filter((i) => i.slot === 'accessory'),
     maxAccessories,
   ).filter((set) => {
-    // Avoid combining two accessories of the same type (e.g. two hats or two pairs of glasses)
+    // Avoid combining two accessories of the same group (e.g. two hats or two pairs of glasses)
     const seen = new Set<string>();
     for (const a of set) {
-      const sub = a.subcategory?.trim().toLowerCase();
-      if (!sub) continue;
-      if (seen.has(sub)) return false;
-      seen.add(sub);
+      const group = accessoryGroup(a);
+      if (!group) continue;
+      if (seen.has(group)) return false;
+      seen.add(group);
     }
     return true;
   });

@@ -120,8 +120,8 @@ export default function OutfitsPage() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-xs">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-xs">
+        <div className="flex min-w-0 items-center gap-2">
           <span className="font-medium text-zinc-200">
             {weather ? `${weather.tempC}°C${weather.label ? ` · ${weather.label}` : ''}` : 'Weather off'}
           </span>
@@ -129,12 +129,12 @@ export default function OutfitsPage() {
             type="button"
             disabled={weatherBusy}
             onClick={() => void detectWeather()}
-            className="rounded border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-300 disabled:opacity-50"
+            className="shrink-0 rounded border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-300 disabled:opacity-50"
           >
             {weatherBusy ? '…' : '📍 Sync'}
           </button>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => setWeather((w) => ({ tempC: (w?.tempC ?? 20) - 2, label: 'Manual' }))}
@@ -150,7 +150,7 @@ export default function OutfitsPage() {
             +
           </button>
           {weather && (
-            <button type="button" onClick={() => setWeather(null)} className="ml-1 text-zinc-500">
+            <button type="button" onClick={() => setWeather(null)} className="ml-1 px-1 text-zinc-500">
               ✕
             </button>
           )}
@@ -213,14 +213,34 @@ export default function OutfitsPage() {
           const key = comboKey(outfit);
           const rating = comboRatings[key] ?? 0;
           return (
-            <li key={pieces.map((p) => p.id).join('-')} className="space-y-2 rounded-xl border border-zinc-800 p-3">
+            <li key={pieces.map((p) => p.id).join('-')} className="space-y-2.5 rounded-xl border border-zinc-800 p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-semibold text-white">
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-semibold text-white">
                   Score {score}
                 </span>
-                <span className="truncate text-[11px] text-zinc-500">
-                  {breakdown.map((b) => `${b.label} ${Math.round(b.score * 100)}%`).join(' · ')}
-                </span>
+                <div className="flex items-center gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => void onRate(outfit, score, 1)}
+                    className={`rounded-lg border px-2 py-0.5 ${rating === 1 ? 'border-emerald-500 bg-emerald-500/20 text-emerald-300' : 'border-zinc-700 text-zinc-400'}`}
+                  >
+                    👍
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void onRate(outfit, score, -1)}
+                    className={`rounded-lg border px-2 py-0.5 ${rating === -1 ? 'border-red-500 bg-red-500/20 text-red-300' : 'border-zinc-700 text-zinc-400'}`}
+                  >
+                    👎
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void onWearToday(outfit)}
+                    className="rounded-lg border border-zinc-700 px-2.5 py-0.5 text-zinc-200 hover:border-zinc-500"
+                  >
+                    👕 Worn
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {pieces.map((p) => (
@@ -230,30 +250,12 @@ export default function OutfitsPage() {
                   </div>
                 ))}
               </div>
-              <div className="flex items-center justify-between pt-1 text-xs">
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => void onRate(outfit, score, 1)}
-                    className={`rounded-lg border px-2.5 py-1 ${rating === 1 ? 'border-emerald-500 bg-emerald-500/20 text-emerald-300' : 'border-zinc-700 text-zinc-400'}`}
-                  >
-                    👍
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void onRate(outfit, score, -1)}
-                    className={`rounded-lg border px-2.5 py-1 ${rating === -1 ? 'border-red-500 bg-red-500/20 text-red-300' : 'border-zinc-700 text-zinc-400'}`}
-                  >
-                    👎
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void onWearToday(outfit)}
-                  className="rounded-lg border border-zinc-700 px-3 py-1 text-zinc-200 hover:border-zinc-500"
-                >
-                  👕 Worn today
-                </button>
+              <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-zinc-500">
+                {breakdown.map((b) => (
+                  <span key={b.id}>
+                    {b.label} <span className="text-zinc-400">{Math.round(b.score * 100)}%</span>
+                  </span>
+                ))}
               </div>
             </li>
           );

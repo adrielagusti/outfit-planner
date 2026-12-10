@@ -19,6 +19,21 @@
 
 ---
 
+### 2026-12-10 — v0.4.1: Outfits mobile layout, accessory grouping, version rule
+**Phase:** 3 / 4  **Time spent:** ~0.2h
+**Done:**
+- Added rule #8 in `AGENTS.md`: always bump `package.json` version on every feature/fix (`0.4.1`).
+- Accessory grouping (`accessoryGroup` in `combinations.ts`): infers hat/glasses/watch/belt/bag/scarf from both `subcategory` and `name`, so two hats never pair even when `Type` is blank (`npm test`: 36/36 passing).
+- Redesigned `OutfitsPage.tsx` card & weather bar for narrow mobile screens: `Score` badge no longer wraps, action buttons sit on the top row, and breakdown metrics wrap cleanly underneath.
+**Learned:**
+- Checking only `subcategory` misses items where the user only entered `name` (e.g. `"Black cap"` with empty `subcategory`) → infer group from `name` + `subcategory`.
+**Problems / blockers:**
+- None.
+**Next:**
+- Push DB migrations (`npx supabase db push`), deploy `tag-item`, and `git push` to update Cloudflare Pages to `v0.4.1`.
+
+---
+
 ### 2026-12-10 — Multiple accessories (≤3) + SVG garment illustrations
 **Phase:** 3 / 4  **Time spent:** ~0.2h
 **Done:**

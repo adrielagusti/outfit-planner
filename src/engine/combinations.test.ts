@@ -79,4 +79,16 @@ describe('generateCombinations', () => {
     // Valid sets: 1 empty + 4 singles + 5 pairs (skip hat+hat) + 2 triples (hat1+glasses+watch, hat2+glasses+watch) = 12
     expect(generateCombinations(base, { maxAccessories: 3 })).toHaveLength(12);
   });
+
+  it('never pairs two hats even when subcategory is empty', () => {
+    const base = [
+      item('top'),
+      item('bottom'),
+      item('shoes'),
+      item('accessory', { name: 'Black cap', subcategory: null }),
+      item('accessory', { name: 'Beige hat', subcategory: null }),
+    ];
+    // 1 empty + 2 singles (skipping cap+hat pair) = 3
+    expect(generateCombinations(base, { maxAccessories: 3 })).toHaveLength(3);
+  });
 });
