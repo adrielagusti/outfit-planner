@@ -124,16 +124,31 @@ export default function ItemFormPage() {
         <span className="w-12" />
       </div>
 
-      <label className="block cursor-pointer">
-        {preview ? (
-          <img src={preview} alt="" className="aspect-square w-full rounded-xl bg-zinc-900 object-cover" />
-        ) : (
-          <div className="flex aspect-square w-full items-center justify-center rounded-xl border border-dashed border-zinc-700 text-zinc-500">
-            Tap to take / choose a photo
-          </div>
-        )}
-        <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void onPhoto(e.target.files?.[0])} />
-      </label>
+      {preview ? (
+        <img src={preview} alt="" className="aspect-square w-full rounded-xl bg-zinc-900 object-cover" />
+      ) : (
+        <div className="flex aspect-square w-full items-center justify-center rounded-xl border border-dashed border-zinc-700 text-zinc-500">
+          No photo yet
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        {/* `capture` opens the camera directly; without it, the OS shows the photo library / files picker. */}
+        <label className="cursor-pointer rounded-lg border border-zinc-700 py-2 text-center text-sm font-medium text-zinc-200">
+          📷 Take photo
+          <input
+            type="file" accept="image/*" capture="environment" className="hidden"
+            onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ''; }}
+          />
+        </label>
+        <label className="cursor-pointer rounded-lg border border-zinc-700 py-2 text-center text-sm font-medium text-zinc-200">
+          🖼️ From library
+          <input
+            type="file" accept="image/*" className="hidden"
+            onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ''; }}
+          />
+        </label>
+      </div>
 
       {photo && (
         <div className="space-y-1">
