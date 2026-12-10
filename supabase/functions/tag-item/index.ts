@@ -72,7 +72,13 @@ Deno.serve(async (req) => {
           {
             parts: [
               {
-                text: 'Identify the single main clothing item, pair of shoes, or accessory in this photo. Return structured wardrobe attributes using only the allowed enum values.',
+                text: [
+                  'Identify the single main clothing item, pair of shoes, or accessory in this image.',
+                  'The image may be a phone photo or a screenshot of an online store / order page.',
+                  'If it is a screenshot: use the visible product title (and color/variant text) to name the item,',
+                  'and ignore prices, buttons, sizes, delivery info and other UI elements.',
+                  'Return structured wardrobe attributes using only the allowed enum values.',
+                ].join(' '),
               },
               { inline_data: { mime_type: mimeType, data: payload.imageBase64 } },
             ],

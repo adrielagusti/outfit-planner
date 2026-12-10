@@ -195,6 +195,8 @@ Rules live in `src/engine/rules/`, one rule per file, each with unit tests.
 - PowerShell flags stderr output as exit code 1 — check actual output before assuming failure.
 - Run `npm run smoke` after any migration/RLS change.
 - Keeping `src/engine/` pure TypeScript (zero React/Supabase imports) makes unit tests instant (~84 ms for 24 tests) and easy to reason about.
+- Supabase cloud needs explicit `GRANT`s on new tables (local didn't) → include them in every table migration.
+- `VITE_*` env vars are build-time → redeploy after changing them in Cloudflare.
 
 ## 11. Open Questions
 - Domain/URL name for the deployed app.

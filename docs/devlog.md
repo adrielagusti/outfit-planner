@@ -19,6 +19,27 @@
 
 ---
 
+### 2026-12-10 — Cloud fixes, photo library, store screenshots
+**Phase:** 1 / 4  **Time spent:** ~0.5h
+**Done:**
+- Fixed `[object Object]` errors: `formatError()` helper for Supabase/PostgREST error objects.
+- Fixed `permission denied for table items` on cloud: migration `20261209000001_grant_items.sql` grants table privileges to `authenticated` (RLS still applies).
+- Item form: separate **📷 Take photo** (camera) and **🖼️ From library** buttons.
+- `tag-item` prompt now handles online store / order screenshots (uses product title, ignores prices and UI).
+- Evaluated Shopify import: no consumer API for purchases across stores. Options: product URL import (`/products/<handle>.json`), screenshot import, Gmail order emails. **Decision:** screenshot each item and upload via library (no new code needed).
+**Learned:**
+- Supabase cloud does not auto-grant table privileges like local did → always include explicit `GRANT`s in migrations.
+- Supabase errors are plain objects, not `Error` instances → `String(e)` gives `[object Object]`.
+- `<input capture="environment">` forces the camera on mobile; omit it to get the photo library picker.
+- Vite `VITE_*` env vars are baked in at build time → changing them in Cloudflare requires a new deployment.
+**Problems / blockers:**
+- Local `supabase db reset` hung (timed out) — not investigated yet.
+**Next:**
+- Deploy updated `tag-item` and push frontend.
+- Phase 3: weather + wear log + feedback loop.
+
+---
+
 ### 2026-12-09 — Phase 0/1 complete: Cloud Deploy (Supabase Cloud + Cloudflare Pages)
 **Phase:** 0 / 1  **Time spent:** ~0.5h
 **Done:**
